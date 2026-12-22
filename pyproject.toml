@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m11lab"
+dynamic = ["version"]
+description = "Unofficial research emulator for Leica M11 firmware, and a simulated camera for film looks, focus aids and raw files."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-2.0-only"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "m11-emulator contributors" }]
+keywords = [
+    "leica",
+    "m11",
+    "maestro",
+    "sc2000a",
+    "milbeaut",
+    "emulator",
+    "unicorn",
+    "isp",
+    "camera",
+    "firmware",
+    "arm",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics :: Capture :: Digital Camera",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: System :: Emulators",
+]
+dependencies = [
+    "unicorn>=2.0,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/YutingXu/m11-emulator"
+Issues = "https://github.com/YutingXu/m11-emulator/issues"
+
+[project.optional-dependencies]
+dev = [
+    "capstone>=5.0,<6",
+]
+
+[project.scripts]
+m11lab = "m11lab.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "m11lab.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["m11lab*"]
+
+[tool.setuptools.package-data]
+m11lab = ["_native/*.c", "_ui/*"]
+
+[tool.setuptools.exclude-package-data]
+m11lab = ["_native/build/*", "*.so", "*.dylib", "*.dll"]

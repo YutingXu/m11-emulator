@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-only
+     Copyright (C) 2026 m11-emulator contributors -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>m11-emulator</title>
+  <style nonce="__CSP_NONCE__">
+/*__APP_CSS__*/
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <h1>m11-emulator</h1>
+    <p class="mode" id="mode-label">Starting…</p>
+    <button type="button" class="quiet" id="btn-help">Shortcuts</button>
+  </header>
+
+  <p class="offline" id="offline" role="alert" hidden>Lost contact with the emulator. Is <code>m11lab ui</code> still running? Retrying…</p>
+
+  <main>
+    <section class="camera" aria-label="Camera">
+      <div class="body">
+        <div class="plate">
+          <p class="look-name"><span class="visually-hidden">Current look: </span><span id="look-name"></span></p>
+          <button type="button" class="half" id="btn-half-shutter">Half-press</button>
+          <button type="button" class="release" id="btn-shutter" aria-label="Shutter" title="Shutter (Space)"></button>
+        </div>
+
+        <div class="back">
+          <div class="lcd" id="lcd-stage">
+            <canvas id="viewfinderCanvas" width="960" height="640" role="img" aria-label="Camera screen"></canvas>
+            <div class="reticle" id="touch-reticle" aria-hidden="true"></div>
+            <div class="curtain" id="shutter-curtain" aria-hidden="true"></div>
+            <div class="boot" id="boot" role="status" hidden>
+              <strong id="boot-title">Booting firmware</strong>
+              <span id="boot-detail"></span>
+            </div>
+            <div class="drop" aria-hidden="true">Drop a photo to use it as the scene</div>
+          </div>
+
+          <div class="keys" role="group" aria-label="Camera buttons">
+            <button type="button" class="key" id="btn-play" aria-pressed="false">Play</button>
+            <button type="button" class="key" id="btn-fn" aria-pressed="false">Fn</button>
+            <div class="pad" role="group" aria-label="Direction pad">
+              <button type="button" class="up" id="btn-up" aria-label="Up"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 2 9 8H1z"/></svg></button>
+              <button type="button" class="left" id="btn-left" aria-label="Left"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5 8 1v8z"/></svg></button>
+              <button type="button" class="ok" id="btn-center">OK</button>
+              <button type="button" class="right" id="btn-right" aria-label="Right"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M8 5 2 1v8z"/></svg></button>
+              <button type="button" class="down" id="btn-down" aria-label="Down"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8 1 2h8z"/></svg></button>
+            </div>
+            <button type="button" class="key wide" id="btn-menu" aria-pressed="false">Menu</button>
+          </div>
+        </div>
+
+        <div class="screens" id="fw-screen-bar" role="group" aria-label="Firmware screens" hidden></div>
+
+        <div class="readout">
+          <p class="verdict" id="focus-verdict" data-state="SEARCHING">Checking focus…</p>
+          <p class="note" id="status-toast" role="status" aria-live="polite">Tap the screen to choose where to focus.</p>
+        </div>
+      </div>
+
+      <div class="lens">
+        <div class="lens-head">
+          <label for="focus-slider">Focus distance</label>
+          <output id="focus-val" for="focus-slider">2.00 m</output>
+          <span class="dof" id="dof-val"></span>
+        </div>
+        <div class="ring">
+          <div class="scale" id="focus-scale" aria-hidden="true">
+            <div class="dof-band" id="dof-band"></div>
+            <div class="subject-mark" id="subject-mark"><span>subject</span></div>
+          </div>
+          <input type="range" id="focus-slider" min="0" max="1000" step="2" value="650">
+        </div>
+        <div class="stops" id="aperture-stops" role="group" aria-label="Aperture"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Controls">
+      <div class="tabs" role="tablist" aria-label="Controls">
+        <button type="button" role="tab" id="tab-look" aria-controls="pane-look" aria-selected="true">Look</button>
+        <button type="button" role="tab" id="tab-focus" aria-controls="pane-focus" aria-selected="false" tabindex="-1">Focus</button>
+        <button type="button" role="tab" id="tab-scene" aria-controls="pane-scene" aria-selected="false" tabindex="-1">Scene</button>
+        <button type="button" role="tab" id="tab-shots" aria-controls="pane-shots" aria-selected="false" tabindex="-1">Shots <span id="capture-count"></span></button>
+        <button type="button" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1">System</button>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane-look" aria-labelledby="tab-look" tabindex="-1">
+        <div class="tune">
+          <div class="slider"><label for="chrome-slider">Color Chrome</label><output id="chrome-val"></output><input type="range" id="chrome-slider" min="0" max="1" step="0.05"></div>
+          <div class="slider"><label for="chromeb-slider">Chrome Blue</label><output id="chromeb-val"></output><input type="range" id="chromeb-slider" min="0" max="1" step="0.05"></div>
+          <div class="slider"><label for="grain-slider">Grain</label><output id="grain-val"></output><input type="range" id="grain-slider" min="0" max="1" step="0.05"></div>
+          <div class="slider"><label for="contrast-slider">Contrast</label><output id="contrast-val"></output><input type="range" id="contrast-slider" min="-2" max="2" step="0.25"></div>
+        </div>
+        <h2>Film looks</h2>
+        <div class="looks" id="look-grid" role="group" aria-label="Film looks"></div>
+        <h2>Recipes</h2>
+        <p class="hint">A recipe also sets the four sliders above.</p>
+        <div class="looks" id="recipe-grid" role="group" aria-label="Recipes"></div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane-focus" aria-labelledby="tab-focus" tabindex="-1" hidden>
+        <label class="switch" for="toggle-hud"><span>Focus aids on screen</span><input type="checkbox" id="toggle-hud"></label>
+        <div class="field">
+          <span id="loupe-label">Magnifier</span>
+          <div class="seg" id="loupe-seg" role="group" aria-labelledby="loupe-label">
+            <button type="button" data-zoom="0">Off</button><button type="button" data-zoom="2">2×</button><button type="button" data-zoom="4">4×</button>
+          </div>
+        </div>
+        <div class="field">
+          <span id="peak-label">Peaking</span>
+          <div class="seg" id="peak-seg" role="group" aria-labelledby="peak-label">
+            <button type="button" data-peak="none">Off</button><button type="button" data-peak="red">Red</button><button type="button" data-peak="yellow">Yellow</button><button type="button" data-peak="blue">Blue</button><button type="button" data-peak="white">White</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>Focus point</span>
+          <button type="button" class="plain" id="btn-auto-subject">Go back to the subject</button>
+        </div>
+        <h2>Extra measurements</h2>
+        <label class="switch" for="toggle-pdaf"><span>Phase detection<small>Simulated split-aperture pair</small></span><input type="checkbox" id="toggle-pdaf"></label>
+        <label class="switch" for="toggle-dfd"><span>Depth from defocus<small>Compares sharpness as you turn the ring</small></span><input type="checkbox" id="toggle-dfd"></label>
+        <h2>Measured now</h2>
+        <dl id="focus-facts"></dl>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane-scene" aria-labelledby="tab-scene" tabindex="-1" hidden>
+        <div class="field">
+          <span id="scene-label">Scene</span>
+          <div class="seg" role="group" aria-labelledby="scene-label">
+            <button type="button" id="btn-scene-synthetic">Test chart</button><button type="button" id="btn-scene-uploaded">Your photo</button>
+          </div>
+          <p class="hint" id="scene-note"></p>
+        </div>
+        <button type="button" class="plain" id="btn-scene-upload">Use your own photo…</button>
+        <input type="file" id="photo-upload" class="visually-hidden" accept="image/*" tabindex="-1" aria-label="Photo to use as the scene">
+        <div class="slider"><label for="subject-slider">Subject distance</label><output id="subject-val"></output><input type="range" id="subject-slider" min="0.8" max="6" step="0.1"></div>
+        <div class="field">
+          <label for="sensor-select">Sensor mode</label>
+          <select id="sensor-select"></select>
+          <p class="hint" id="sensor-note"></p>
+        </div>
+        <button type="button" class="plain" id="btn-reset-optics">Reset focus, aperture and subject</button>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane-shots" aria-labelledby="tab-shots" tabindex="-1" hidden>
+        <label class="switch" for="toggle-dng"><span>Also save a 14-bit DNG</span><input type="checkbox" id="toggle-dng"></label>
+        <p class="hint" id="shots-empty">Nothing here yet. Press the shutter, or the space bar.</p>
+        <ul class="shots" id="capture-list"></ul>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pane-system" aria-labelledby="tab-system" tabindex="-1" hidden>
+        <dl id="system-facts"></dl>
+        <h2>Registers and counters</h2>
+        <p class="hint" id="telemetry-note"></p>
+        <pre id="isp-json" role="region" aria-label="Register data" tabindex="0"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>An independent research emulator. Not made, endorsed or supported by Leica Camera AG.</p>
+    <p>Free software under the GNU GPL, version 2, with no warranty.</p>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">Shortcuts</h2>
+    <dl class="keys-list">
+      <dt><kbd>Space</kbd></dt><dd>Take a picture</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Focus nearer, farther</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Focus, or move in a menu</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Change the look, or a menu value</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Focus on the subject</dd>
+      <dt><kbd>M</kbd></dt><dd>Menu</dd>
+      <dt><kbd>P</kbd></dt><dd>Play back pictures</dd>
+      <dt><kbd>L</kbd></dt><dd>Magnifier on or off</dd>
+    </dl>
+    <form method="dialog"><button class="plain">Close</button></form>
+  </dialog>
+
+  <script nonce="__CSP_NONCE__">
+/*__APP_JS__*/
+  </script>
+</body>
+</html>

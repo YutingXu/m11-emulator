@@ -1,0 +1,39 @@
+# Leica firmware and anything derived from it never goes into git.
+firmware/
+work/
+*.FW
+*.fw
+*.lfu
+*.LFU
+*.bin
+*.img
+*.llf
+*.shb
+*.ycc
+*.dng
+*.DNG
+
+# Python environments, caches, and packaging outputs.
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+build/
+dist/
+
+# Native SIMD compiled libraries and build cache (source m11_simd.c is tracked).
+*.o
+*.so
+*.dylib
+*.dll
+m11lab/_native/build/
+
+# OS metadata.
+.DS_Store
+
+# Local tool settings.
+.claude/
+.vscode/
+.idea/
